@@ -21,12 +21,15 @@ With `apply`, every attempt resets to the latest remote branch, runs the script 
       git add apps/app/application.yaml
 ```
 
+The API always attributes the commit to the token's owner (`github-actions[bot]` or the App's bot) and ignores any author. To credit a person, pass a `Co-authored-by: Name <email>` trailer in `body`; GitHub then shows them as co-author and counts the commit on their contribution graph.
+
 Without `apply`, the changes already staged in `working-directory` are committed once. `sync-checkout: true` resets the checkout to the new commit afterwards.
 
 | Input | Default | |
 |---|---|---|
 | `token` | – | `contents: write` on the target repository |
 | `message` | – | Commit headline |
+| `body` | – | Commit body, e.g. `Co-authored-by:` trailers |
 | `repository` | current repository | `owner/name` |
 | `branch` | current branch | |
 | `working-directory` | `.` | Checkout of the target repository |

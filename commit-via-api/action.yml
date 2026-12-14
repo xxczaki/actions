@@ -9,6 +9,11 @@ inputs:
   message:
     description: Commit headline
     required: true
+  body:
+    description: >-
+      Optional commit body, e.g. Co-authored-by trailers so a person gets credit
+      for commits the API attributes to the token's bot
+    default: ""
   repository:
     description: Target repository (owner/name)
     default: ${{ github.repository }}
@@ -43,6 +48,7 @@ runs:
       env:
         GH_TOKEN: ${{ inputs.token }}
         INPUT_MESSAGE: ${{ inputs.message }}
+        INPUT_BODY: ${{ inputs.body }}
         INPUT_REPOSITORY: ${{ inputs.repository }}
         INPUT_BRANCH: ${{ inputs.branch }}
         INPUT_APPLY: ${{ inputs.apply }}

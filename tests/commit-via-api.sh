@@ -38,10 +38,14 @@ request="$sandbox/request-2.json"
 test "$(cat "$sandbox/calls")" -eq 2
 test "$(jq -r '.variables.input.expectedHeadOid' "$request")" = "$(git rev-parse origin/main)"
 test "$(jq -r '.variables.input.message.headline' "$request")" = "test: update"
+test "$(jq -r '.variables.input.message | has("body")' "$request")" = "false"
 test "$(jq -r '[.variables.input.fileChanges.additions[].path] | sort | join(",")' "$request")" = "a dir/n.txt,keep.txt"
 test "$(jq -r '.variables.input.fileChanges.additions[] | select(.path == "keep.txt") | .contents | @base64d' "$request")" = "new"
 test "$(jq -r '.variables.input.fileChanges.deletions[].path' "$request")" = "gone.txt"
 grep -q '^sha=deadbeef$' "$GITHUB_OUTPUT"
+
+INPUT_BODY="Co-authored-by: A <a@example.com>" INPUT_APPLY='printf "newer\n" >keep.txt && git add keep.txt' "$repo_root/commit-via-api/commit.sh" >/dev/null
+test "$(jq -r '.variables.input.message.body' "$sandbox/request-3.json")" = "Co-authored-by: A <a@example.com>"
 
 INPUT_APPLY='true' "$repo_root/commit-via-api/commit.sh" | grep -q "Nothing to commit"
 
