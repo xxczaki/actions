@@ -24,6 +24,7 @@ create_commit() {
 		--arg branch "$INPUT_BRANCH" \
 		--arg head_oid "$head_oid" \
 		--arg headline "$INPUT_MESSAGE" \
+		--arg body "${INPUT_BODY:-}" \
 		--slurpfile additions "$work_dir/additions.json" \
 		--slurpfile deletions "$work_dir/deletions.json" \
 		'{
@@ -32,7 +33,7 @@ create_commit() {
 				input: {
 					branch: {repositoryNameWithOwner: $repository, branchName: $branch},
 					expectedHeadOid: $head_oid,
-					message: {headline: $headline},
+					message: ({headline: $headline} + (if $body == "" then {} else {body: $body} end)),
 					fileChanges: {additions: $additions[0], deletions: $deletions[0]}
 				}
 			}
